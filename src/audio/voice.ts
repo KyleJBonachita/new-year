@@ -16,6 +16,13 @@ export interface PlayOptions {
   wet?: number;
   /** Seconds to lower music and effects (0 = no ducking). Defaults to the clip length. */
   duck?: number;
+  /** Playback rate (pitch and speed). */
+  rate?: number;
+  /** Stereo position, −1 (left) to 1 (right). */
+  pan?: number;
+  /** Low-pass cutoff in Hz, for distant sounds. */
+  lowpass?: number;
+  bus?: 'voice' | 'sfx';
 }
 
 export interface Loop {
@@ -81,6 +88,11 @@ export class ClipBank {
     return this.clips.has(id);
   }
 
+  /** Decoded clip ids starting with `prefix` (e.g. every "boom-"). */
+  ids(prefix: string): string[] {
+    return [...this.clips.keys()].filter((id) => id.startsWith(prefix));
+  }
+
   /** Plays `id` so the sound starts at audio time `when` (skipping ahead if `when` has passed). */
   play(id: string, when: number, options: PlayOptions = {}): boolean {
     const clip = this.clips.get(id);
@@ -88,15 +100,25 @@ export class ClipBank {
     const ctx = this.audio.ctx!;
     const source = ctx.createBufferSource();
     source.buffer = clip.buffer;
-    const gain = this.audio.gain(options.gain ?? 1, this.audio.voice);
+    const rate = options.rate ?? 1;
+    source.playbackRate.value = rate;
+    const bus = options.bus === 'sfx' ? this.audio.sfx : this.audio.voice;
+    const gain = this.audio.gain(options.gain ?? 1, options.pan ? this.audio.panner(options.pan, bus) : bus);
     this.audio.wet(gain, options.wet ?? 0.14);
-    source.connect(gain);
+    if (options.lowpass) {
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = options.lowpass;
+      source.connect(filter).connect(gain);
+    } else {
+      source.connect(gain);
+    }
     const start = Math.max(ctx.currentTime, when);
-    const skip = clip.onset + Math.max(0, ctx.currentTime - when);
+    const skip = clip.onset + Math.max(0, ctx.currentTime - when) * rate;
     if (skip >= clip.buffer.duration) return false;
     source.start(start, skip);
     this.audio.track(source);
-    const duck = options.duck ?? clip.buffer.duration - skip;
+    const duck = options.duck ?? (clip.buffer.duration - skip) / rate;
     if (duck > 0) this.audio.duck(start, duck);
     return true;
   }

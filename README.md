@@ -5,7 +5,7 @@
 
 ![Midnight: "Happy New Year 2027" while a firework writes 2027 in the sky over the harbour](docs/midnight.jpg)
 
-A New Year's Eve countdown built to be watched together, sent to friends and embedded on other sites. It counts down to midnight wherever the viewer is. A crowd counts down the last ten seconds and screams "Happy New Year!", a choreographed fireworks finale bursts exactly at 00:00:00, and a party track kicks in as the year rolls over. The fireworks, the city, the music and the sound effects are generated live in the browser. Only the crowd is pre-mixed, from synthetic voices and real recordings.
+A New Year's Eve countdown built to be watched together, sent to friends and embedded on other sites. It counts down to midnight wherever the viewer is. A crowd counts down the last ten seconds and screams "Happy New Year!", a choreographed fireworks finale bursts exactly at 00:00:00, and a party track kicks in as the year rolls over. The fireworks, the city and the music are generated live in the browser; the crowd, the street noise and the firework sounds are real recordings.
 
 ## The problem
 
@@ -24,9 +24,9 @@ Most countdown pages are a timer on top of a stock video. They are the same for 
 
 - **Four phases.** The countdown uses rolling odometer digits. The final minute turns into a clock dial that empties second by second. The last ten seconds are giant gold numbers with shockwaves and a dimmed sky. At midnight the year flips on an odometer, with a flash, confetti cannons and the finale.
 - **A choreographed finale.** About thirty seconds of scripted shells: an opening fan, rings, hearts, the year in fireworks, willow curtains, gold crowns and a closing salute. The first shells launch before midnight so they burst exactly on the stroke of twelve.
-- **A crowd counting down.** Every number, and the "Happy New Year!" shout, is all 28 voices of the open-weight Kokoro-82M speech model (Apache-2.0) at once. Each voice is slightly early or late, higher or lower, near or far. They are layered over real recordings of a party crowd, cheering, screams, whistles and party horns. The crowd swells through the final minute, and each number is scheduled on the Web Audio clock so it lands on its second. A host voice calls out "One minute to go" and "Thirty seconds".
+- **A real crowd.** The last ten seconds are a real crowd counting down, with two clear voices underneath, timed so its cheer lands exactly on midnight. Then the street erupts the way it does in the Philippines: screams and cheering, torotot-style party horns, motorbikes revving, car horns and firecracker strings, plus people yelling with noisemakers on a real New Year's Eve. A real party crowd murmurs under the final minute, and a host voice calls out "One minute to go" and "Thirty seconds".
 - **A generated soundtrack.** Ambient pads and bells slowly build toward midnight, and a riser and a heartbeat carry the last ten seconds. At midnight a 124 bpm party track takes over: four-on-the-floor drums, a pumping bass, bright chord stabs, an original hook and an upbeat Auld Lang Syne (traditional, public domain). All of it is synthesized live with Web Audio.
-- **Synthesized fireworks sound.** Booms arrive with a distance delay and stereo position. There are also crackle, whistles and a cymbal wash at midnight.
+- **Real fireworks sound.** Every burst plays one of a dozen real firework recordings, pitched, panned and filtered by distance, with real whistles and firecracker pops.
 
 ### Shared, wherever you are
 
@@ -55,7 +55,7 @@ Most countdown pages are a timer on top of a stock video. They are the same for 
 
 - **App:** TypeScript (strict), Vite, no UI framework. A small orchestrator coordinates a cue timeline around midnight, the show director, the views and the audio engine.
 - **Graphics:** WebGL2 and GLSL (instanced capsules, ping-pong trail buffers, a bloom mip chain, procedural sky and water), Canvas 2D (skyline, confetti, fallback renderer) and the Web Animations API for the type.
-- **Audio:** Web Audio API (FM and subtractive synths, convolution reverb, compressor, a lookahead scheduler). The voices come from Kokoro-82M and the crowd recordings from Mixkit, pre-mixed into small MP3s.
+- **Audio:** Web Audio API (FM and subtractive synths, convolution reverb, compressor, a lookahead scheduler). Real recordings (Freesound and Mixkit) are cut, aligned and mixed into small MP3s by a Node script; the host lines come from Kokoro-82M.
 - **Platform:** `Intl` time-zone maths, `<dialog>`, the Popover API, the Web Share API and the Fullscreen API. Fraunces and Manrope are self-hosted.
 - **Quality:** Node test runner unit tests for the time-zone and countdown logic, plus Playwright end-to-end tests: countdown, preview through midnight, personal links, embed mode and the share and embed dialogs.
 - **Hosting:** Cloudflare Workers static assets.
@@ -73,7 +73,9 @@ Live for New Year's Eve 2026 into 2027. Visitors can watch the real countdown, s
 
 ## Credits
 
-- Crowd cheering, screams, party crowd and party horns: [Mixkit](https://mixkit.co/) (Mixkit Sound Effects Free License).
-- Voices: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0).
+- Crowd countdown: ["countdownandcheer_01" by xtrgamr](https://freesound.org/s/239496/) (CC BY 4.0).
+- New Year's Eve yelling and noisemakers: [TRP](https://freesound.org/s/573624/) (CC0). Firecracker string: [Lenguaverde](https://freesound.org/s/380157/) (CC0).
+- Cheers, screams, party crowd, party horns, motorbikes, car horns, voices counting and fireworks: [Mixkit](https://mixkit.co/) (Mixkit Sound Effects Free License).
+- Host voice: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0).
 - Fonts: Fraunces and Manrope (SIL Open Font License).
 - Auld Lang Syne: traditional, public domain.

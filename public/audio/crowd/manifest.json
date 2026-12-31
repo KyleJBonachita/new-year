@@ -1,48 +1,12 @@
 {
   "clips": {
-    "1": {
-      "file": "1.mp3",
-      "duration": 0.92
-    },
-    "2": {
-      "file": "2.mp3",
-      "duration": 0.92
-    },
-    "3": {
-      "file": "3.mp3",
-      "duration": 0.92
-    },
-    "4": {
-      "file": "4.mp3",
-      "duration": 0.92
-    },
-    "5": {
-      "file": "5.mp3",
-      "duration": 0.92
-    },
-    "6": {
-      "file": "6.mp3",
-      "duration": 0.92
-    },
-    "7": {
-      "file": "7.mp3",
-      "duration": 0.92
-    },
-    "8": {
-      "file": "8.mp3",
-      "duration": 0.92
-    },
-    "9": {
-      "file": "9.mp3",
-      "duration": 0.92
-    },
-    "10": {
-      "file": "10.mp3",
-      "duration": 0.92
+    "countdown": {
+      "file": "countdown.mp3",
+      "duration": 10
     },
     "midnight": {
       "file": "midnight.mp3",
-      "duration": 17
+      "duration": 32
     },
     "woo": {
       "file": "woo.mp3",
@@ -53,5 +17,5 @@
       "duration": 24
     }
   },
-  "credits": "Crowd voices: Kokoro-82M (Apache-2.0). Cheers, crowd and party horns: Mixkit (Mixkit Sound Effects Free License)."
+  "credits": "Real recordings: countdownandcheer_01 by xtrgamr (freesound.org/s/239496, CC BY 4.0); New Years yelling, noisemakers by TRP (freesound.org/s/573624, CC0); Chinese Firecrackers by Lenguaverde (freesound.org/s/380157, CC0); Mixkit (Mixkit Sound Effects Free License)."
 }

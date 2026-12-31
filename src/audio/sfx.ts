@@ -212,7 +212,7 @@ export class Sfx {
     band.frequency.exponentialRampToValueAtTime(7000, end);
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, when);
-    gain.gain.exponentialRampToValueAtTime(0.2, end - 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.11, end - 0.05);
     gain.gain.linearRampToValueAtTime(0, end);
     noise.connect(band).connect(gain).connect(this.audio.sfx);
     this.audio.wet(gain, 0.3);
@@ -230,7 +230,7 @@ export class Sfx {
     low.frequency.exponentialRampToValueAtTime(5000, end);
     const sawGain = ctx.createGain();
     sawGain.gain.setValueAtTime(0.0001, when);
-    sawGain.gain.exponentialRampToValueAtTime(0.05, end - 0.05);
+    sawGain.gain.exponentialRampToValueAtTime(0.025, end - 0.05);
     sawGain.gain.linearRampToValueAtTime(0, end);
     saw.connect(low).connect(sawGain).connect(this.audio.sfx);
     saw.start(when);

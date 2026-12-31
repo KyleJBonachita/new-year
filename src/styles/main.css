@@ -414,6 +414,8 @@ button, input, textarea { font: inherit; color: inherit; }
   font: 0.76rem/1.55 ui-monospace, 'Cascadia Code', Consolas, monospace; color: #f9dc97;
   background: rgb(0 0 0 / 0.35); border: 1px solid rgb(255 255 255 / 0.1);
 }
+.credits { margin: 0; font-size: 0.72rem; line-height: 1.5; color: var(--ink-3); }
+.credits a { color: var(--ink-2); }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; }
 
 .toast {

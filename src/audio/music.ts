@@ -412,11 +412,12 @@ export class Music {
   celebrate(when: number): void {
     if (!this.audio.ctx) return;
     const out = this.newSection(when, 0.22);
-    out.gain.value = 1.4;
+    out.gain.setValueAtTime(0.75, when);
+    out.gain.linearRampToValueAtTime(1.4, when + 30);
     this.mode = 'party';
     for (const midi of [41, 53, 57, 60, 65, 69, 72]) this.synth.strings(out, when, midi + 12, 1.6, 0.026);
     [77, 81, 84, 89].forEach((midi, i) => this.synth.bell(out, when + 0.1 + i * 0.1, midi, 0.3));
-    this.events = this.party(out, when + 1.8);
+    this.events = this.party(out, when + 5.5);
     this.eventIndex = 0;
     this.ensureTimer();
   }

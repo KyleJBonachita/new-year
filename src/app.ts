@@ -29,6 +29,8 @@ export class App {
   private readonly music = new Music(this.audio);
   private readonly announcer = new ClipBank(this.audio, new URL('audio/voice/', document.baseURI).toString());
   private readonly crowd = new ClipBank(this.audio, new URL('audio/crowd/', document.baseURI).toString());
+  private readonly samples = new ClipBank(this.audio, new URL('audio/sfx/', document.baseURI).toString());
+  private recentBursts: number[] = [];
   private bed: Loop | null = null;
   private userMuted = false;
   private readonly engine: FireworksEngine;
@@ -89,6 +91,7 @@ export class App {
     void document.fonts.load('800 120px "Manrope Variable"');
     void this.announcer.prefetch();
     void this.crowd.prefetch();
+    void this.samples.prefetch();
     void this.clock.sync().then((offset) => {
       if (Math.abs(offset) > 2000) toast(`Clock synced: this device is ${Math.round(Math.abs(offset) / 1000)}s ${offset < 0 ? 'fast' : 'slow'}`, 4200);
     });
@@ -118,6 +121,7 @@ export class App {
         this.bed?.gain.gain.setTargetAtTime(0.55, at(c), 0.8);
         this.crowd.play('woo', exact(c), { gain: 0.5, wet: 0.3, duck: 0 });
       } },
+      { id: 'crowd-countdown', offset: -10, lead: AUDIO_LEAD, maxLate: 9, run: (c) => this.crowd.play('countdown', exact(c), { gain: 1, wet: 0.2, duck: 10 }) },
       {
         id: 'final-music', offset: -10, lead: AUDIO_LEAD, maxLate: 4,
         run: (context) => {
@@ -138,7 +142,13 @@ export class App {
             announce('happy-new-year')(context);
             this.sfx.applause(when + 0.25, 8);
           }
-          this.sfx.impact(when);
+          const booms = this.samples.ids('boom-');
+          if (booms.length) {
+            this.samples.play(booms[0], exact(context), { gain: 1, rate: 0.82, bus: 'sfx', duck: 0, wet: 0.35 });
+            this.samples.play(booms[booms.length - 1], exact(context) + 0.06, { gain: 0.8, rate: 0.9, pan: 0.4, bus: 'sfx', duck: 0, wet: 0.35 });
+          } else {
+            this.sfx.impact(when);
+          }
           this.music.celebrate(when);
           if (this.bed) {
             this.bed.gain.gain.setTargetAtTime(0.3, when, 0.3);
@@ -152,9 +162,8 @@ export class App {
       cues.push({
         id: `count-${n}`, offset: -n, lead: AUDIO_LEAD, maxLate: 0.3,
         run: (context) => {
-          if (!this.audio.running) return;
-          if (!this.crowd.play(String(n), exact(context), { gain: 1, wet: 0.3 })) announce(String(n))(context);
-          this.sfx.heartbeat(at(context), (11 - n) / 14);
+          if (!this.audio.running || this.crowd.ready('countdown')) return;
+          announce(String(n))(context);
         },
       });
     }
@@ -175,16 +184,41 @@ export class App {
     if (!this.audio.running) return;
     const t = this.audio.time;
     const pan = event.x * 2 - 1;
+    const pick = (ids: string[]) => ids[Math.floor(Math.random() * ids.length)];
+    const rand = (a: number, b: number) => a + Math.random() * (b - a);
     if (event.type === 'launch') {
-      this.sfx.launch(t + 0.01, pan, event.whistle, event.flight);
+      const whistles = this.samples.ids('whistle-');
+      if (event.whistle && whistles.length) {
+        this.samples.play(pick(whistles), t + 0.02, { gain: 0.22, pan: pan * 0.8, rate: rand(0.9, 1.15), lowpass: 7000, bus: 'sfx', duck: 0, wet: 0.25 });
+      } else {
+        this.sfx.launch(t + 0.01, pan, false, event.flight);
+      }
       return;
     }
     const distance = Math.min(0.8, Math.max(0, (0.42 - event.y) * 1.4) + Math.random() * 0.15);
-    const delay = event.pattern === 'salute' ? 0.03 : 0.05 + distance * 0.22;
-    this.sfx.boom(t + delay, event.pattern === 'salute' ? 2 : event.size, pan, event.pattern === 'salute' ? 0 : distance);
-    if (event.pattern === 'crackle') this.sfx.crackle(t + delay + 0.8, pan, 1);
-    if (event.pattern === 'crossette') this.sfx.crackle(t + delay + 0.6, pan, 0.45);
-    if (event.pattern === 'kamuro' || event.pattern === 'willow' || event.pattern === 'text') this.sfx.sizzle(t + delay + 0.25, pan, 2.6);
+    const delay = event.pattern === 'salute' ? 0.03 : 0.05 + distance * 0.25;
+    const booms = this.samples.ids('boom-');
+    if (!booms.length) {
+      this.sfx.boom(t + delay, event.pattern === 'salute' ? 2 : event.size, pan, event.pattern === 'salute' ? 0 : distance);
+      if (event.pattern === 'crackle') this.sfx.crackle(t + delay + 0.8, pan, 1);
+      return;
+    }
+    this.recentBursts = this.recentBursts.filter((time) => t - time < 0.3);
+    this.recentBursts.push(t);
+    const crowd = 1 / Math.sqrt(this.recentBursts.length);
+    const big = event.pattern === 'salute' || event.size > 1.2;
+    this.samples.play(pick(booms), t + delay, {
+      gain: Math.min(1, 0.5 + event.size * 0.35) * (1 - distance * 0.45) * crowd,
+      pan: pan * 0.85,
+      rate: rand(0.86, 1.1) * (big ? 0.88 : 1),
+      lowpass: 11000 - distance * 7500,
+      bus: 'sfx', duck: 0, wet: 0.25 + distance * 0.35,
+    });
+    const pops = this.samples.ids('pop-');
+    if ((event.pattern === 'crackle' || event.pattern === 'crossette') && pops.length) {
+      this.samples.play(pick(pops), t + delay + 0.7, { gain: 0.45 * crowd, pan: pan * 0.8, rate: rand(0.9, 1.2), lowpass: 9000, bus: 'sfx', duck: 0, wet: 0.3 });
+    }
+    if (event.pattern === 'kamuro' || event.pattern === 'willow') this.sfx.sizzle(t + delay + 0.25, pan, 2.6);
   }
 
   private frame = (time: number): void => {
@@ -315,7 +349,7 @@ export class App {
         return;
       }
       this.audio.setEnabled(true);
-      await Promise.all([this.announcer.decode(), this.crowd.decode()]);
+      await Promise.all([this.announcer.decode(), this.crowd.decode(), this.samples.decode()]);
       if (this.phase !== 'final-ten') this.music.ambient(this.phase === 'celebration');
       this.startBed(this.audio.time);
     } else {

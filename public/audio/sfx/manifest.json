@@ -1,0 +1,85 @@
+{
+  "clips": {
+    "boom-1": {
+      "file": "boom-1.mp3",
+      "duration": 1.752
+    },
+    "boom-2": {
+      "file": "boom-2.mp3",
+      "duration": 2.169
+    },
+    "boom-3": {
+      "file": "boom-3.mp3",
+      "duration": 2.62
+    },
+    "boom-4": {
+      "file": "boom-4.mp3",
+      "duration": 1.102
+    },
+    "boom-5": {
+      "file": "boom-5.mp3",
+      "duration": 2.62
+    },
+    "boom-6": {
+      "file": "boom-6.mp3",
+      "duration": 1.919
+    },
+    "boom-7": {
+      "file": "boom-7.mp3",
+      "duration": 2.62
+    },
+    "boom-8": {
+      "file": "boom-8.mp3",
+      "duration": 2.381
+    },
+    "boom-9": {
+      "file": "boom-9.mp3",
+      "duration": 2.62
+    },
+    "boom-10": {
+      "file": "boom-10.mp3",
+      "duration": 1.224
+    },
+    "boom-11": {
+      "file": "boom-11.mp3",
+      "duration": 2.62
+    },
+    "boom-12": {
+      "file": "boom-12.mp3",
+      "duration": 1.275
+    },
+    "whistle-1": {
+      "file": "whistle-1.mp3",
+      "duration": 3.2
+    },
+    "whistle-2": {
+      "file": "whistle-2.mp3",
+      "duration": 3.2
+    },
+    "whistle-3": {
+      "file": "whistle-3.mp3",
+      "duration": 3.2
+    },
+    "pop-1": {
+      "file": "pop-1.mp3",
+      "duration": 1.63
+    },
+    "pop-2": {
+      "file": "pop-2.mp3",
+      "duration": 1.63
+    },
+    "pop-3": {
+      "file": "pop-3.mp3",
+      "duration": 1.63
+    },
+    "pop-4": {
+      "file": "pop-4.mp3",
+      "duration": 1.63
+    },
+    "pop-5": {
+      "file": "pop-5.mp3",
+      "duration": 1.63
+    }
+  },
+  "credits": "Real recordings: countdownandcheer_01 by xtrgamr (freesound.org/s/239496, CC BY 4.0); New Years yelling, noisemakers by TRP (freesound.org/s/573624, CC0); Chinese Firecrackers by Lenguaverde (freesound.org/s/380157, CC0); Mixkit (Mixkit Sound Effects Free License)."
+}
