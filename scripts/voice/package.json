@@ -1,0 +1,10 @@
+{
+  "name": "new-year-voice",
+  "private": true,
+  "type": "module",
+  "description": "One-off tool that renders the announcer clips. Not installed with the site.",
+  "dependencies": {
+    "@breezystack/lamejs": "1.2.7",
+    "kokoro-js": "1.2.1"
+  }
+}

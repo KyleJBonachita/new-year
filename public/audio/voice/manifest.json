@@ -1,0 +1,102 @@
+{
+  "voice": "af_heart",
+  "model": "Kokoro-82M v1.0",
+  "license": "Apache-2.0",
+  "clips": {
+    "1": {
+      "file": "1.mp3",
+      "text": "One!",
+      "duration": 0.504
+    },
+    "2": {
+      "file": "2.mp3",
+      "text": "Two!",
+      "duration": 0.525
+    },
+    "3": {
+      "file": "3.mp3",
+      "text": "Three!",
+      "duration": 0.587
+    },
+    "4": {
+      "file": "4.mp3",
+      "text": "Four!",
+      "duration": 0.544
+    },
+    "5": {
+      "file": "5.mp3",
+      "text": "Five!",
+      "duration": 0.618
+    },
+    "6": {
+      "file": "6.mp3",
+      "text": "Six!",
+      "duration": 0.602
+    },
+    "7": {
+      "file": "7.mp3",
+      "text": "Seven!",
+      "duration": 0.584
+    },
+    "8": {
+      "file": "8.mp3",
+      "text": "Eight!",
+      "duration": 0.538
+    },
+    "9": {
+      "file": "9.mp3",
+      "text": "Nine!",
+      "duration": 0.585
+    },
+    "10": {
+      "file": "10.mp3",
+      "text": "Ten!",
+      "duration": 0.535
+    },
+    "happy-new-year": {
+      "file": "happy-new-year.mp3",
+      "text": "Happy New Year!",
+      "duration": 0.956
+    },
+    "welcome-2027": {
+      "file": "welcome-2027.mp3",
+      "text": "Welcome to twenty twenty-seven!",
+      "duration": 1.786
+    },
+    "welcome-2028": {
+      "file": "welcome-2028.mp3",
+      "text": "Welcome to twenty twenty-eight!",
+      "duration": 1.695
+    },
+    "welcome-2029": {
+      "file": "welcome-2029.mp3",
+      "text": "Welcome to twenty twenty-nine!",
+      "duration": 1.686
+    },
+    "welcome-2030": {
+      "file": "welcome-2030.mp3",
+      "text": "Welcome to twenty thirty!",
+      "duration": 1.468
+    },
+    "one-minute": {
+      "file": "one-minute.mp3",
+      "text": "One minute to go!",
+      "duration": 1.046
+    },
+    "thirty-seconds": {
+      "file": "thirty-seconds.mp3",
+      "text": "Thirty seconds!",
+      "duration": 0.912
+    },
+    "here-we-go": {
+      "file": "here-we-go.mp3",
+      "text": "Here we go!",
+      "duration": 0.803
+    },
+    "cheers": {
+      "file": "cheers.mp3",
+      "text": "Cheers to new beginnings!",
+      "duration": 1.414
+    }
+  }
+}

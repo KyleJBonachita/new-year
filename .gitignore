@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.wrangler/
+.env
+.env.local
+*.local
+test-results/
+playwright-report/
+
+# Internal notes for AI agents (kept on this laptop only)
+AGENTS.md

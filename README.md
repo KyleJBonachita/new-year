@@ -1,0 +1,73 @@
+# Countdown to 2027: live New Year fireworks, voice and music
+
+**Live:** [new-year.siquijor.workers.dev](https://new-year.siquijor.workers.dev/)
+**Rehearse midnight any time:** [new-year.siquijor.workers.dev/?preview=13](https://new-year.siquijor.workers.dev/?preview=13)
+
+![Midnight: "Happy New Year 2027" while a firework writes 2027 in the sky over the harbour](docs/midnight.jpg)
+
+A New Year's Eve countdown built to be watched together, sent to friends and embedded on other sites. It counts down to midnight wherever the viewer is. The last ten seconds are called out by an announcer, a choreographed fireworks finale bursts exactly at 00:00:00, and Auld Lang Syne plays as the year rolls over. The fireworks, the city, the music and the sound effects are all generated live in the browser. Only the announcer's voice is pre-rendered.
+
+## The problem
+
+Most countdown pages are a timer on top of a stock video. They are the same for everyone, they trust the device clock, and they stop being interesting the moment the year changes. New Year's Eve is a shared moment, though. People want to send it to someone on Messenger or WhatsApp, site owners want to put it on their own pages, and it should still feel like a show at midnight.
+
+## What I built
+
+### A fireworks engine, written from scratch
+
+- **WebGL2 renderer.** Up to 16,000 particles are simulated on the CPU in typed arrays and drawn as motion-blurred capsules. Light trails persist across frames, a six-level HDR bloom adds glow, and ACES tone mapping finishes the image. A Canvas 2D renderer takes over where WebGL2 isn't available.
+- **Twelve shell types:** peony, chrysanthemum, willow, kamuro, palm, ring and double ring, crossette (each star splits into four), heart, strobe, crackle, salute, and **text shells** that write the year, or a friend's name, in the sky.
+- **A harbour city.** A seeded skyline with lit windows, a suspension bridge and blinking aviation beacons sits on rippling water that reflects every burst. Bursts light the haze and the building faces around them.
+- **Adaptive quality.** Resolution and particle density step down automatically if a device can't hold a smooth frame rate.
+
+### The midnight moment
+
+- **Four phases.** The countdown uses rolling odometer digits. The final minute turns into a clock dial that empties second by second. The last ten seconds are giant gold numbers with shockwaves and a dimmed sky. At midnight the year flips on an odometer, with a flash, confetti cannons and the finale.
+- **A choreographed finale.** About thirty seconds of scripted shells: an opening fan, rings, hearts, the year in fireworks, willow curtains, gold crowns and a closing salute. The first shells launch before midnight so they burst exactly on the stroke of twelve.
+- **An announcer.** "One minute to go", "Thirty seconds", "Here we go", ten to one, "Happy New Year!" and "Welcome to twenty twenty-seven!" were rendered with the open-weight Kokoro-82M speech model (Apache-2.0), trimmed and normalized. The clips are scheduled on the Web Audio clock, so every number lands on its second.
+- **A generated soundtrack.** Ambient pads and bells slowly build toward midnight. A riser and a heartbeat carry the last ten seconds and resolve into Auld Lang Syne (traditional, public domain), arranged for FM bells, electric piano, strings and bass. Everything plays through a generated reverb.
+- **Synthesized fireworks sound.** Booms arrive with a distance delay and stereo position. There are also crackle, whistles, a cymbal wash and crowd applause at midnight.
+
+### Shared, wherever you are
+
+- **Everyone's own midnight.** The countdown follows the viewer's time zone. `?tz=` links can fix it to a city instead.
+- **Midnight around the world.** A live strip of thirteen cities, from Kiritimati to Honolulu, shows which ones have already welcomed the new year and which is next.
+- **Server time sync.** The page reads the host's `Date` header and corrects devices whose clock is more than two seconds off.
+- **Personal greetings.** With `?to=Maria&from=Kyle`, the countdown shows who is counting down with you. At midnight the greeting appears and the name is written in fireworks.
+- **Sharing.** A share sheet covers the native share menu, WhatsApp, Messenger (mobile), Facebook, X, Telegram and email. Rich link previews use Open Graph and Twitter cards, with an image rendered by the engine itself.
+- **Embedding.** An iframe code generator (responsive 16:9, fixed or square) and a compact embed layout work on any site. oEmbed discovery is included.
+- **Preview mode.** Visitors can rehearse the last ten seconds or the last minute at any time of year.
+
+## Screenshots
+
+| Final ten seconds | The finale |
+| --- | --- |
+| ![Giant gold 9 inside a clock dial with ten glowing ticks](docs/final-ten.jpg) | ![Gold willow and violet bursts behind "Happy New Year 2027"](docs/finale.jpg) |
+
+| The live countdown | Share a personal greeting |
+| --- | --- |
+| ![Countdown digits with fireworks over the city and the world strip below](docs/countdown.jpg) | ![Share dialog with To and From fields and share buttons](docs/share.jpg) |
+
+| Phone: countdown | Phone: a personal greeting at midnight | Embedded on another site |
+| --- | --- | --- |
+| ![Phone countdown with fireworks](docs/mobile-countdown.jpg) | ![Phone celebration: To Maria, with love from Kyle](docs/mobile-greeting.jpg) | ![Compact embed with fireworks and an Open full screen button](docs/embed.jpg) |
+
+## Tech
+
+- **App:** TypeScript (strict), Vite, no UI framework. A small orchestrator coordinates a cue timeline around midnight, the show director, the views and the audio engine.
+- **Graphics:** WebGL2 and GLSL (instanced capsules, ping-pong trail buffers, a bloom mip chain, procedural sky and water), Canvas 2D (skyline, confetti, fallback renderer) and the Web Animations API for the type.
+- **Audio:** Web Audio API (FM and subtractive synths, convolution reverb, compressor, a lookahead scheduler). The voice comes from Kokoro-82M, encoded to small MP3s (about 150 KB in total).
+- **Platform:** `Intl` time-zone maths, `<dialog>`, the Popover API, the Web Share API and the Fullscreen API. Fraunces and Manrope are self-hosted.
+- **Quality:** Node test runner unit tests for the time-zone and countdown logic, plus Playwright end-to-end tests: countdown, preview through midnight, personal links, embed mode and the share and embed dialogs.
+- **Hosting:** Cloudflare Workers static assets.
+
+## Accessibility and performance
+
+- Respects `prefers-reduced-motion`: no shake or flash, fewer and gentler fireworks, no strobing stars.
+- Screen readers hear milestone announcements (one minute, ten seconds, Happy New Year) and get a labelled timer, without a per-second flood.
+- Keyboard shortcuts: Space launches a firework, M toggles sound, F goes full screen.
+- Holds 60 fps through the finale on an integrated laptop GPU. The JavaScript bundle is about 30 KB gzipped.
+
+## Status
+
+Live for New Year's Eve 2026 into 2027. Visitors can watch the real countdown, rehearse midnight, send personal greetings and embed it on their own sites.

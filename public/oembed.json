@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "type": "rich",
+  "provider_name": "New Year Countdown",
+  "provider_url": "https://new-year.siquijor.workers.dev/",
+  "title": "Countdown to 2027",
+  "width": 800,
+  "height": 450,
+  "html": "<iframe src=\"https://new-year.siquijor.workers.dev/?embed=1\" title=\"Countdown to 2027\" width=\"800\" height=\"450\" style=\"border:0;border-radius:16px;max-width:100%\" allow=\"autoplay; fullscreen\" allowfullscreen loading=\"lazy\"></iframe>",
+  "thumbnail_url": "https://new-year.siquijor.workers.dev/og.jpg",
+  "thumbnail_width": 1200,
+  "thumbnail_height": 630
+}
