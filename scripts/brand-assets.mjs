@@ -40,7 +40,7 @@ await page.evaluate(async () => {
   document.getElementById('app').insertAdjacentHTML('beforeend', `<div class="og">
     <p class="eyebrow"><span>✦</span> New Year's Eve, live <span>✦</span></p>
     <h1>Countdown to <span class="year gold-text">2027</span></h1>
-    <p class="sub">Real-time fireworks · a voiced final ten seconds · music</p>
+    <p class="sub">Real-time fireworks · a crowd countdown · party music</p>
   </div>`);
   const { director, engine } = window.app;
   director.calm = 0;

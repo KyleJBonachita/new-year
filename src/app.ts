@@ -1,7 +1,7 @@
 import { AudioEngine } from './audio/engine.ts';
 import { Music } from './audio/music.ts';
 import { Sfx } from './audio/sfx.ts';
-import { VoiceOver } from './audio/voice.ts';
+import { ClipBank, type Loop } from './audio/voice.ts';
 import { buildShareUrl, type AppConfig } from './config.ts';
 import { ShowDirector } from './fireworks/director.ts';
 import { FireworksEngine } from './fireworks/engine.ts';
@@ -27,7 +27,10 @@ export class App {
   private readonly audio = new AudioEngine();
   private readonly sfx = new Sfx(this.audio);
   private readonly music = new Music(this.audio);
-  private readonly voice = new VoiceOver(this.audio, new URL('audio/voice/', document.baseURI).toString());
+  private readonly announcer = new ClipBank(this.audio, new URL('audio/voice/', document.baseURI).toString());
+  private readonly crowd = new ClipBank(this.audio, new URL('audio/crowd/', document.baseURI).toString());
+  private bed: Loop | null = null;
+  private userMuted = false;
   private readonly engine: FireworksEngine;
   private readonly director: ShowDirector;
   private readonly renderer: Renderer;
@@ -84,7 +87,8 @@ export class App {
     });
     this.bindUi();
     void document.fonts.load('800 120px "Manrope Variable"');
-    void this.voice.prefetch();
+    void this.announcer.prefetch();
+    void this.crowd.prefetch();
     void this.clock.sync().then((offset) => {
       if (Math.abs(offset) > 2000) toast(`Clock synced: this device is ${Math.round(Math.abs(offset) / 1000)}s ${offset < 0 ? 'fast' : 'slow'}`, 4200);
     });
@@ -102,13 +106,18 @@ export class App {
   private cues(): Cue[] {
     const exact = (context: CueContext) => this.audio.time + (context.at - this.clock.now()) / 1000;
     const at = (context: CueContext) => Math.max(this.audio.time, exact(context));
-    const say = (id: string) => (context: CueContext) => {
-      if (this.audio.running && this.voice.has(id)) this.voice.play(id, exact(context), context.at - this.clock.now());
+    const announce = (id: string) => (context: CueContext) => {
+      if (!this.announcer.play(id, exact(context))) this.announcer.speak(id, context.at - this.clock.now());
     };
     const cues: Cue[] = [
-      { id: 'say-minute', offset: -60, lead: AUDIO_LEAD, run: say('one-minute') },
-      { id: 'say-thirty', offset: -30, lead: AUDIO_LEAD, run: say('thirty-seconds') },
-      { id: 'say-go', offset: -12.7, lead: AUDIO_LEAD, run: say('here-we-go') },
+      { id: 'say-minute', offset: -60, lead: AUDIO_LEAD, run: announce('one-minute') },
+      { id: 'say-thirty', offset: -30, lead: AUDIO_LEAD, run: announce('thirty-seconds') },
+      { id: 'crowd-bed', offset: -60, lead: AUDIO_LEAD, maxLate: 58, run: (c) => this.startBed(at(c)) },
+      { id: 'crowd-30', offset: -30, lead: AUDIO_LEAD, maxLate: 18, run: (c) => this.bed?.gain.gain.setTargetAtTime(0.4, at(c), 1.5) },
+      { id: 'crowd-12', offset: -12.5, lead: AUDIO_LEAD, maxLate: 2, run: (c) => {
+        this.bed?.gain.gain.setTargetAtTime(0.55, at(c), 0.8);
+        this.crowd.play('woo', exact(c), { gain: 0.5, wet: 0.3, duck: 0 });
+      } },
       {
         id: 'final-music', offset: -10, lead: AUDIO_LEAD, maxLate: 4,
         run: (context) => {
@@ -123,23 +132,29 @@ export class App {
       {
         id: 'midnight', offset: 0, lead: AUDIO_LEAD, maxLate: 1.5,
         run: (context) => {
-          say('happy-new-year')(context);
           if (!this.audio.running) return;
           const when = at(context);
+          if (!this.crowd.play('midnight', exact(context), { gain: 1, wet: 0.22, duck: 1.6 })) {
+            announce('happy-new-year')(context);
+            this.sfx.applause(when + 0.25, 8);
+          }
           this.sfx.impact(when);
-          this.sfx.applause(when + 0.25, 8);
           this.music.celebrate(when);
+          if (this.bed) {
+            this.bed.gain.gain.setTargetAtTime(0.3, when, 0.3);
+            this.bed.stop(when + 10, 24);
+            this.bed = null;
+          }
         },
       },
-      { id: 'say-welcome', offset: 2.3, lead: AUDIO_LEAD, maxLate: 2, run: (c) => say(`welcome-${this.state.year}`)(c) },
-      { id: 'say-cheers', offset: 12.5, lead: AUDIO_LEAD, maxLate: 3, run: say('cheers') },
     ];
     for (let n = 10; n >= 1; n--) {
       cues.push({
-        id: `say-${n}`, offset: -n, lead: AUDIO_LEAD, maxLate: 0.3,
+        id: `count-${n}`, offset: -n, lead: AUDIO_LEAD, maxLate: 0.3,
         run: (context) => {
-          say(String(n))(context);
-          if (this.audio.running) this.sfx.heartbeat(at(context), (11 - n) / 10);
+          if (!this.audio.running) return;
+          if (!this.crowd.play(String(n), exact(context), { gain: 1, wet: 0.3 })) announce(String(n))(context);
+          this.sfx.heartbeat(at(context), (11 - n) / 14);
         },
       });
     }
@@ -147,6 +162,13 @@ export class App {
       cues.push({ id: `tick-${s}`, offset: -s, lead: AUDIO_LEAD, maxLate: 0.2, run: (c) => this.sfx.tick(at(c), s % 10 === 0) });
     }
     return cues;
+  }
+
+  /** A real party crowd under the final minute, getting louder towards midnight. */
+  private startBed(when: number): void {
+    const left = this.state.remaining / 1000;
+    if (this.bed || !this.audio.running || left <= 0 || left > 61) return;
+    this.bed = this.crowd.loop('bed', when, left > 30 ? 0.3 : left > 12 ? 0.4 : 0.55, left > 50 ? 6 : 2);
   }
 
   private sound(event: Parameters<FireworksEngine['onEvent']>[0]): void {
@@ -192,6 +214,7 @@ export class App {
     }
     this.timeline.update(now, state.midnight, () => {
       this.audio.stopTracked();
+      this.bed = null;
       this.director.reset(now);
     });
   }
@@ -277,7 +300,7 @@ export class App {
     } else {
       gate.remove();
     }
-    if (withSound) await this.setSound(true);
+    if (withSound && !this.config.muted) await this.setSound(true);
     if (this.config.preview) this.startPreview(this.config.preview);
     const hint = $('#hint');
     hint.classList.add('show');
@@ -292,11 +315,13 @@ export class App {
         return;
       }
       this.audio.setEnabled(true);
-      void this.voice.decode();
+      await Promise.all([this.announcer.decode(), this.crowd.decode()]);
       if (this.phase !== 'final-ten') this.music.ambient(this.phase === 'celebration');
+      this.startBed(this.audio.time);
     } else {
       this.audio.setEnabled(false);
       this.audio.stopTracked();
+      this.bed = null;
       this.music.stop();
     }
     this.soundOn = on;
@@ -328,28 +353,26 @@ export class App {
     this.phase = null;
     this.second = -1;
     this.audio.stopTracked();
+    this.bed = null;
     this.director.reset(now);
     this.confetti.clear();
     this.tick(now);
-    if (this.soundOn) this.music.ambient(this.phase === 'celebration');
+    if (this.soundOn) {
+      this.music.ambient(this.phase === 'celebration');
+      this.startBed(this.audio.time);
+    }
   }
 
   private bindUi(): void {
-    $('#gate-sound').addEventListener('click', () => void this.enter(true));
-    $('#gate-quiet').addEventListener('click', () => void this.enter(false));
-    $('#btn-sound').addEventListener('click', () => void this.setSound(!this.soundOn));
+    $('#gate-enter').addEventListener('click', () => void this.enter(true));
+    $('#btn-sound').addEventListener('click', () => {
+      this.userMuted = this.soundOn;
+      void this.setSound(!this.soundOn);
+    });
     $('#btn-share').addEventListener('click', () => this.share.open());
     $('#btn-share-joy').addEventListener('click', () => this.share.open());
     $('#btn-embed').addEventListener('click', () => this.embed.open());
-    $('#btn-replay').addEventListener('click', () => this.startPreview(13));
     $('#btn-exit-preview').addEventListener('click', () => this.endPreview());
-    const menu = $('#preview-menu');
-    menu.querySelectorAll<HTMLButtonElement>('[data-preview]').forEach((button) =>
-      button.addEventListener('click', () => {
-        menu.hidePopover?.();
-        this.startPreview(Number(button.dataset.preview));
-      }),
-    );
 
     const fullscreen = $('#btn-fullscreen');
     fullscreen.hidden = !document.fullscreenEnabled;
@@ -358,7 +381,12 @@ export class App {
       to: this.config.to, from: this.config.from, timeZone: this.config.zoneFromLink ? this.config.timeZone : undefined,
     });
 
+    const firstGesture = () => {
+      if (this.entered && !this.soundOn && !this.userMuted && !this.config.muted) void this.setSound(true);
+    };
+    window.addEventListener('keydown', firstGesture);
     window.addEventListener('pointerdown', (event) => {
+      firstGesture();
       if (!this.entered || event.button > 0) return;
       const target = event.target as HTMLElement;
       if (target.closest('button, a, input, textarea, label, dialog, [popover], .topbar, .world, .preview-bar, .gate, .hny-actions')) return;
@@ -369,7 +397,10 @@ export class App {
       const target = event.target as HTMLElement;
       if (event.metaKey || event.ctrlKey || event.altKey || target.closest('input, textarea, dialog')) return;
       const key = event.key.toLowerCase();
-      if (key === 'm') void this.setSound(!this.soundOn);
+      if (key === 'm') {
+        this.userMuted = this.soundOn;
+        void this.setSound(!this.soundOn);
+      }
       else if (key === 'f') this.toggleFullscreen();
       else if (key === ' ' && this.entered && !target.closest('button, a')) {
         event.preventDefault();

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Countdown to 2027 · Live New Year fireworks</title>
-    <meta name="description" content="A live countdown to midnight with real-time fireworks, a voiced final ten seconds and music. Tap the sky to launch your own, or send a personal New Year greeting." />
+    <meta name="description" content="A live countdown to midnight with real-time fireworks, a crowd counting down the last ten seconds and party music. Tap the sky to launch your own, or send a personal New Year greeting." />
     <meta name="theme-color" content="#04050d" />
     <meta name="color-scheme" content="dark" />
     <link rel="canonical" href="https://new-year.siquijor.workers.dev/" />
@@ -17,7 +17,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="New Year Countdown" />
     <meta property="og:title" content="Countdown to 2027 · Live fireworks, voice & music" />
-    <meta property="og:description" content="Count down to midnight together: real-time fireworks, a voiced final ten seconds and music. Tap the sky to launch your own." />
+    <meta property="og:description" content="Count down to midnight together: real-time fireworks, a crowd countdown and party music. Tap the sky to launch your own." />
     <meta property="og:url" content="https://new-year.siquijor.workers.dev/" />
     <meta property="og:image" content="https://new-year.siquijor.workers.dev/og.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -25,7 +25,7 @@
     <meta property="og:image:alt" content="Gold fireworks over a city harbour at night with the words Countdown to 2027." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Countdown to 2027 · Live fireworks, voice & music" />
-    <meta name="twitter:description" content="Count down to midnight together: real-time fireworks, a voiced final ten seconds and music." />
+    <meta name="twitter:description" content="Count down to midnight together: real-time fireworks, a crowd countdown and party music." />
     <meta name="twitter:image" content="https://new-year.siquijor.workers.dev/og.jpg" />
   </head>
   <body>
@@ -50,15 +50,6 @@
         <span class="live-pill" id="live-pill"><i aria-hidden="true"></i><span id="live-text">Live</span></span>
 
         <nav class="actions" aria-label="Controls">
-          <button class="btn btn-ghost btn-preview" id="btn-preview" type="button" popovertarget="preview-menu" aria-haspopup="menu">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg>
-            <span class="label">Preview midnight</span>
-          </button>
-          <div class="menu" id="preview-menu" popover role="menu" aria-label="Preview midnight">
-            <p class="menu-title">Rehearse the big moment</p>
-            <button type="button" role="menuitem" data-preview="13"><strong>Final 10 seconds</strong><span>Voice, drums, then the finale</span></button>
-            <button type="button" role="menuitem" data-preview="64"><strong>Final minute</strong><span>The ring, the ticking, all of it</span></button>
-          </div>
           <button class="icon-btn" id="btn-share" type="button" aria-label="Share" title="Share">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v5.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V13" /></svg>
           </button>
@@ -128,7 +119,6 @@
           <p class="hny-lang" id="hny-lang"></p>
           <div class="hny-actions">
             <button class="btn btn-gold" id="btn-share-joy" type="button">Send New Year wishes</button>
-            <button class="btn btn-ghost" id="btn-replay" type="button">Watch midnight again</button>
           </div>
         </section>
       </main>
@@ -148,13 +138,12 @@
         <div class="gate-inner">
           <p class="gate-kicker" id="gate-kicker">Tonight, together</p>
           <h2 class="gate-title" id="gate-title">Countdown to <span class="gold-text" id="gate-year">2027</span></h2>
-          <p class="gate-text">Real-time fireworks, a voiced final countdown and music, all made live in your browser.</p>
+          <p class="gate-text">Turn your sound up: fireworks, a crowd counting down with you and party music at midnight, live in your browser.</p>
           <div class="gate-actions">
-            <button class="btn btn-gold btn-lg" id="gate-sound" type="button">
+            <button class="btn btn-gold btn-lg" id="gate-enter" type="button">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5ZM16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /></svg>
-              Enter with sound
+              Enter
             </button>
-            <button class="btn btn-ghost btn-lg" id="gate-quiet" type="button">Enter quietly</button>
           </div>
           <p class="gate-note">Tap anywhere in the sky to launch your own fireworks.</p>
         </div>

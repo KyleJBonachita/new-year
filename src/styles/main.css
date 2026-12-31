@@ -120,26 +120,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .is-preview .live-pill i { background: #ffb547; box-shadow: 0 0 10px #ffb547; }
 @keyframes pulse { 50% { opacity: 0.35; transform: scale(0.8); } }
 .actions { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
-.btn-preview { height: 2.6rem; padding: 0 1rem 0 0.85rem; }
-.btn-preview svg { fill: currentColor; stroke: none; }
 .btn-open { display: none; height: 2.3rem; font-size: 0.8rem; padding: 0 0.9rem; }
 
-.menu {
-  inset: auto; top: calc(var(--top) + 3.4rem); right: var(--pad-x); margin: 0;
-  width: min(19rem, calc(100vw - 2 * var(--pad-x))); padding: 0.45rem; color: var(--ink);
-  border: 1px solid rgb(255 255 255 / 0.12); border-radius: 18px;
-  background: rgb(14 16 34 / 0.94); backdrop-filter: blur(18px);
-  box-shadow: 0 30px 70px -20px rgb(0 0 0 / 0.8);
-}
-.menu:popover-open { animation: rise 0.3s var(--ease-out); }
-.menu-title { margin: 0; padding: 0.55rem 0.75rem 0.35rem; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); }
-.menu button {
-  display: grid; gap: 0.18rem; width: 100%; padding: 0.7rem 0.8rem; text-align: left;
-  border: 0; border-radius: 12px; background: transparent; cursor: pointer;
-}
-.menu button:hover, .menu button:focus-visible { background: rgb(255 255 255 / 0.07); }
-.menu strong { font-size: 0.92rem; }
-.menu span { font-size: 0.78rem; color: var(--ink-3); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
 
 .preview-bar {
@@ -443,7 +425,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- Embedded in an iframe ---------- */
-.is-embed .brand-name, .is-embed .btn-preview, .is-embed #btn-share, .is-embed #btn-embed,
+.is-embed .brand-name, .is-embed #btn-share, .is-embed #btn-embed,
 .is-embed #btn-fullscreen, .is-embed .world, .is-embed .progress { display: none !important; }
 .is-embed .btn-open { display: inline-flex; }
 .is-embed .stage { padding: 3.2rem 1rem 3.4rem; }
@@ -455,8 +437,6 @@ button, input, textarea { font: inherit; color: inherit; }
 /* ---------- Smaller screens ---------- */
 @media (max-width: 720px) {
   .brand-name { display: none; }
-  .btn-preview { width: 2.6rem; padding: 0; }
-  .btn-preview .label { display: none; }
   .actions { gap: 0.4rem; }
   .icon-btn { width: 2.45rem; height: 2.45rem; }
   .world-status { display: none; }

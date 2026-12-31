@@ -1,18 +1,30 @@
 import type { AudioEngine } from './engine.ts';
 
 interface Manifest {
-  voice: string;
-  clips: Record<string, { file: string; text: string; duration: number }>;
+  clips: Record<string, { file: string; text?: string; duration: number }>;
 }
 
 interface Clip {
   buffer: AudioBuffer;
-  /** Seconds of near-silence before the word starts, skipped so words land on the beat. */
+  /** Seconds of near-silence before the sound starts, skipped so words land on the beat. */
   onset: number;
 }
 
-/** The announcer: pre-rendered clips scheduled on the audio clock, with speech synthesis as a backup. */
-export class VoiceOver {
+export interface PlayOptions {
+  gain?: number;
+  /** Reverb send. */
+  wet?: number;
+  /** Seconds to lower music and effects (0 = no ducking). Defaults to the clip length. */
+  duck?: number;
+}
+
+export interface Loop {
+  gain: GainNode;
+  stop: (when: number, fade: number) => void;
+}
+
+/** A set of pre-rendered clips (announcer or crowd), decoded once and scheduled on the audio clock. */
+export class ClipBank {
   private readonly audio: AudioEngine;
   private readonly base: string;
   private manifest: Manifest | null = null;
@@ -25,7 +37,7 @@ export class VoiceOver {
     this.base = base;
   }
 
-  /** Downloads the clips early (small MP3s); decoding waits for the AudioContext. */
+  /** Downloads the clips early; decoding waits for the AudioContext. */
   async prefetch(): Promise<void> {
     try {
       const response = await fetch(new URL('manifest.json', this.base));
@@ -53,42 +65,77 @@ export class VoiceOver {
           while (first < samples.length && Math.abs(samples[first]) < 0.02) first++;
           this.clips.set(id, { buffer, onset: Math.max(0, first / buffer.sampleRate - 0.006) });
         } catch {
-          /* undecodable clip: the speech fallback covers it */
+          /* undecodable clip: callers fall back */
         }
       }),
     ).then(() => undefined);
     return this.decoding;
   }
 
+  /** True when the clip exists (decoded, or listed and still loading). */
   has(id: string): boolean {
     return this.clips.has(id) || !!this.manifest?.clips[id];
   }
 
-  /** Plays `id` so the spoken word starts at audio time `when`. */
-  play(id: string, when: number, clockDelayMs: number): void {
-    if (!this.audio.running) return;
+  ready(id: string): boolean {
+    return this.clips.has(id);
+  }
+
+  /** Plays `id` so the sound starts at audio time `when` (skipping ahead if `when` has passed). */
+  play(id: string, when: number, options: PlayOptions = {}): boolean {
     const clip = this.clips.get(id);
-    if (!clip) {
-      const text = this.manifest?.clips[id]?.text;
-      if (text) this.speak(text, clockDelayMs);
-      return;
-    }
+    if (!this.audio.running || !clip) return false;
     const ctx = this.audio.ctx!;
     const source = ctx.createBufferSource();
     source.buffer = clip.buffer;
-    const gain = this.audio.gain(1, this.audio.voice);
-    this.audio.wet(gain, 0.14);
+    const gain = this.audio.gain(options.gain ?? 1, this.audio.voice);
+    this.audio.wet(gain, options.wet ?? 0.14);
     source.connect(gain);
     const start = Math.max(ctx.currentTime, when);
     const skip = clip.onset + Math.max(0, ctx.currentTime - when);
-    if (skip >= clip.buffer.duration) return;
+    if (skip >= clip.buffer.duration) return false;
     source.start(start, skip);
     this.audio.track(source);
-    this.audio.duck(start, clip.buffer.duration - skip);
+    const duck = options.duck ?? clip.buffer.duration - skip;
+    if (duck > 0) this.audio.duck(start, duck);
+    return true;
   }
 
-  private speak(text: string, delayMs: number): void {
-    if (!('speechSynthesis' in window)) return;
+  /** Starts a seamless loop that fades in to `level`. */
+  loop(id: string, when: number, level: number, fadeIn: number): Loop | null {
+    const clip = this.clips.get(id);
+    if (!this.audio.running || !clip) return null;
+    const ctx = this.audio.ctx!;
+    const source = ctx.createBufferSource();
+    source.buffer = clip.buffer;
+    source.loop = true;
+    source.loopStart = clip.onset;
+    source.loopEnd = Math.max(clip.onset + 1, clip.buffer.duration - 0.04);
+    const gain = this.audio.gain(0, this.audio.voice);
+    this.audio.wet(gain, 0.2);
+    gain.gain.setValueAtTime(0, when);
+    gain.gain.linearRampToValueAtTime(level, when + fadeIn);
+    source.connect(gain);
+    source.start(when, Math.random() * clip.buffer.duration * 0.5);
+    this.audio.track(source);
+    return {
+      gain,
+      stop: (at, fade) => {
+        gain.gain.cancelScheduledValues(at);
+        gain.gain.setTargetAtTime(0, at, fade / 4);
+        try {
+          source.stop(at + fade + 0.1);
+        } catch {
+          /* already stopped */
+        }
+      },
+    };
+  }
+
+  /** Spoken fallback for the announcer when a clip is missing. */
+  speak(id: string, delayMs: number): void {
+    const text = this.manifest?.clips[id]?.text;
+    if (!text || !('speechSynthesis' in window) || !this.audio.running) return;
     setTimeout(() => {
       const utterance = new SpeechSynthesisUtterance(text.replace('!', ''));
       const voices = speechSynthesis.getVoices().filter((v) => v.lang.startsWith('en'));

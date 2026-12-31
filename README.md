@@ -1,11 +1,11 @@
 # Countdown to 2027: live New Year fireworks, voice and music
 
 **Live:** [new-year.siquijor.workers.dev](https://new-year.siquijor.workers.dev/)
-**Rehearse midnight any time:** [new-year.siquijor.workers.dev/?preview=13](https://new-year.siquijor.workers.dev/?preview=13)
+**See the midnight moment any time:** [new-year.siquijor.workers.dev/?preview=13](https://new-year.siquijor.workers.dev/?preview=13)
 
 ![Midnight: "Happy New Year 2027" while a firework writes 2027 in the sky over the harbour](docs/midnight.jpg)
 
-A New Year's Eve countdown built to be watched together, sent to friends and embedded on other sites. It counts down to midnight wherever the viewer is. The last ten seconds are called out by an announcer, a choreographed fireworks finale bursts exactly at 00:00:00, and Auld Lang Syne plays as the year rolls over. The fireworks, the city, the music and the sound effects are all generated live in the browser. Only the announcer's voice is pre-rendered.
+A New Year's Eve countdown built to be watched together, sent to friends and embedded on other sites. It counts down to midnight wherever the viewer is. A crowd counts down the last ten seconds and screams "Happy New Year!", a choreographed fireworks finale bursts exactly at 00:00:00, and a party track kicks in as the year rolls over. The fireworks, the city, the music and the sound effects are generated live in the browser. Only the crowd is pre-mixed, from synthetic voices and real recordings.
 
 ## The problem
 
@@ -24,9 +24,9 @@ Most countdown pages are a timer on top of a stock video. They are the same for 
 
 - **Four phases.** The countdown uses rolling odometer digits. The final minute turns into a clock dial that empties second by second. The last ten seconds are giant gold numbers with shockwaves and a dimmed sky. At midnight the year flips on an odometer, with a flash, confetti cannons and the finale.
 - **A choreographed finale.** About thirty seconds of scripted shells: an opening fan, rings, hearts, the year in fireworks, willow curtains, gold crowns and a closing salute. The first shells launch before midnight so they burst exactly on the stroke of twelve.
-- **An announcer.** "One minute to go", "Thirty seconds", "Here we go", ten to one, "Happy New Year!" and "Welcome to twenty twenty-seven!" were rendered with the open-weight Kokoro-82M speech model (Apache-2.0), trimmed and normalized. The clips are scheduled on the Web Audio clock, so every number lands on its second.
-- **A generated soundtrack.** Ambient pads and bells slowly build toward midnight. A riser and a heartbeat carry the last ten seconds and resolve into Auld Lang Syne (traditional, public domain), arranged for FM bells, electric piano, strings and bass. Everything plays through a generated reverb.
-- **Synthesized fireworks sound.** Booms arrive with a distance delay and stereo position. There are also crackle, whistles, a cymbal wash and crowd applause at midnight.
+- **A crowd counting down.** Every number, and the "Happy New Year!" shout, is all 28 voices of the open-weight Kokoro-82M speech model (Apache-2.0) at once. Each voice is slightly early or late, higher or lower, near or far. They are layered over real recordings of a party crowd, cheering, screams, whistles and party horns. The crowd swells through the final minute, and each number is scheduled on the Web Audio clock so it lands on its second. A host voice calls out "One minute to go" and "Thirty seconds".
+- **A generated soundtrack.** Ambient pads and bells slowly build toward midnight, and a riser and a heartbeat carry the last ten seconds. At midnight a 124 bpm party track takes over: four-on-the-floor drums, a pumping bass, bright chord stabs, an original hook and an upbeat Auld Lang Syne (traditional, public domain). All of it is synthesized live with Web Audio.
+- **Synthesized fireworks sound.** Booms arrive with a distance delay and stereo position. There are also crackle, whistles and a cymbal wash at midnight.
 
 ### Shared, wherever you are
 
@@ -36,7 +36,6 @@ Most countdown pages are a timer on top of a stock video. They are the same for 
 - **Personal greetings.** With `?to=Maria&from=Kyle`, the countdown shows who is counting down with you. At midnight the greeting appears and the name is written in fireworks.
 - **Sharing.** A share sheet covers the native share menu, WhatsApp, Messenger (mobile), Facebook, X, Telegram and email. Rich link previews use Open Graph and Twitter cards, with an image rendered by the engine itself.
 - **Embedding.** An iframe code generator (responsive 16:9, fixed or square) and a compact embed layout work on any site. oEmbed discovery is included.
-- **Preview mode.** Visitors can rehearse the last ten seconds or the last minute at any time of year.
 
 ## Screenshots
 
@@ -56,7 +55,7 @@ Most countdown pages are a timer on top of a stock video. They are the same for 
 
 - **App:** TypeScript (strict), Vite, no UI framework. A small orchestrator coordinates a cue timeline around midnight, the show director, the views and the audio engine.
 - **Graphics:** WebGL2 and GLSL (instanced capsules, ping-pong trail buffers, a bloom mip chain, procedural sky and water), Canvas 2D (skyline, confetti, fallback renderer) and the Web Animations API for the type.
-- **Audio:** Web Audio API (FM and subtractive synths, convolution reverb, compressor, a lookahead scheduler). The voice comes from Kokoro-82M, encoded to small MP3s (about 150 KB in total).
+- **Audio:** Web Audio API (FM and subtractive synths, convolution reverb, compressor, a lookahead scheduler). The voices come from Kokoro-82M and the crowd recordings from Mixkit, pre-mixed into small MP3s.
 - **Platform:** `Intl` time-zone maths, `<dialog>`, the Popover API, the Web Share API and the Fullscreen API. Fraunces and Manrope are self-hosted.
 - **Quality:** Node test runner unit tests for the time-zone and countdown logic, plus Playwright end-to-end tests: countdown, preview through midnight, personal links, embed mode and the share and embed dialogs.
 - **Hosting:** Cloudflare Workers static assets.
@@ -70,4 +69,11 @@ Most countdown pages are a timer on top of a stock video. They are the same for 
 
 ## Status
 
-Live for New Year's Eve 2026 into 2027. Visitors can watch the real countdown, rehearse midnight, send personal greetings and embed it on their own sites.
+Live for New Year's Eve 2026 into 2027. Visitors can watch the real countdown, send personal greetings and embed it on their own sites.
+
+## Credits
+
+- Crowd cheering, screams, party crowd and party horns: [Mixkit](https://mixkit.co/) (Mixkit Sound Effects Free License).
+- Voices: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0).
+- Fonts: Fraunces and Manrope (SIL Open Font License).
+- Auld Lang Syne: traditional, public domain.

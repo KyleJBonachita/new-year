@@ -8,13 +8,15 @@ test('shows the live countdown with fireworks', async ({ page }) => {
   await expect(page.locator('.unit[data-unit="seconds"] .glyph').first()).toHaveText(/\d/);
   await expect(page).toHaveTitle(/Countdown to \d{4}|Happy New Year/);
   await expect(page.locator('#world-list .city')).not.toHaveCount(0);
+  await expect(page.getByRole('button', { name: /preview|watch midnight/i })).toHaveCount(0);
 });
 
-test('the gate lets you in quietly', async ({ page }) => {
+test('one tap on Enter starts the show with sound on', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#gate')).toBeVisible();
-  await page.getByRole('button', { name: 'Enter quietly' }).click();
+  await page.getByRole('button', { name: 'Enter', exact: true }).click();
   await expect(page.locator('#gate')).toHaveCount(0);
+  await expect(app(page)).toHaveClass(/sound-on/);
   await expect(page.locator('#hint')).toHaveClass(/show/);
 });
 
