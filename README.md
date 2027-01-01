@@ -7,9 +7,11 @@
 
 A New Year's Eve countdown built to be watched together, sent to friends and embedded on other sites. It counts down to midnight wherever the viewer is. A crowd counts down the last ten seconds and screams "Happy New Year!", a choreographed fireworks finale bursts exactly at 00:00:00, and a party track kicks in as the year rolls over. The fireworks, the city and the music are generated live in the browser; the crowd, the street noise and the firework sounds are real recordings.
 
-## The problem
+## Why I built it
 
-Most countdown pages are a timer on top of a stock video. They are the same for everyone, they trust the device clock, and they stop being interesting the moment the year changes. New Year's Eve is a shared moment, though. People want to send it to someone on Messenger or WhatsApp, site owners want to put it on their own pages, and it should still feel like a show at midnight.
+Most countdown pages are a timer on top of a stock video. They look the same for everyone, they trust whatever time the device says, and there's nothing to see once the year changes. But New Year's Eve is something you share: you send it to family on Messenger or WhatsApp, you watch it with friends in other places, and at midnight it should feel like a show.
+
+I also wanted it to sound like New Year's Eve here in the Philippines: torotot, motorbikes revving, firecrackers and everyone shouting. So I wrote the fireworks engine myself, used real recordings for the crowd and the street, and made it easy to send to someone or embed on another site.
 
 ## What I built
 
